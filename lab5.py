@@ -1,4 +1,7 @@
-﻿def _current_document():
+﻿import et
+
+
+def _current_document():
     import uno
 
     ctx = uno.getComponentContext()
@@ -73,7 +76,7 @@ def OnClick(*args):
         first_data_row = 2
         store_count = 4
 
-        # Получаем план из K4
+        # Получаем план из K1
         plan = _as_number(sheet.getCellRangeByName("K1").getValue())
 
         if plan <= 0:
@@ -94,7 +97,6 @@ def OnClick(*args):
             sheet.getCellRangeByName("E{}".format(row)).setValue(sales)
             totals.append(sales)
 
-        # Сортируем выручку по убыванию методом выбора
         ranked_totals = totals[:]
 
         for i in range(len(ranked_totals) - 1):
@@ -140,7 +142,7 @@ def OnClick(*args):
         traceback.print_exc()
 
 
-def OnClick2(*args):
+def OnClick2(she=None, *args):
     try:
         doc = _current_document()
         sheet = _sheet_by_name(doc, "Лист2")
@@ -166,7 +168,6 @@ def Premia(sales):
     return value * 0.065
 
 def SUMQW1(cell_range):
-    """Return the sum of squares of all numeric values in a Calc range."""
     return sum(value * value for value in _flat_numbers(cell_range))
 
 
@@ -223,19 +224,6 @@ def SUMMIDDLE(cell_range):
 
     return result
 
-def WriteCurrentTime(*args):
-    from datetime import datetime
-    try:
-        doc = _current_document()
-        sheet = doc.getCurrentController().getActiveSheet()
-        cell = sheet.getCellRangeByName("A1")
-        cell.setString(datetime.now().strftime("%d.%m.%Y %H:%M:%S"))
-    except Exception:
-        import traceback
-        traceback.print_exc()
-
-
-# The tuple is required by LibreOffice to expose the Python entry points.
 g_exportedScripts = (
     OnClick,
     OnClick2,
@@ -244,5 +232,4 @@ g_exportedScripts = (
     FORMULA1,
     FORMULA1_RANGES,
     SUMMIDDLE,
-    WriteCurrentTime,
 )
